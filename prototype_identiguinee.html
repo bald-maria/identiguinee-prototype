@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdentiGuinée — Demande de Carte Nationale d'Identité</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#CE1126;--yellow:#FCD116;--green:#009A44;--green-d:#007A34;--green-l:#E8F7EE;--green-ll:#F0FAF4;
+  --dark:#0C1410;--dark2:#141C17;--surface:#F7FAF8;--border:#E2EBE5;--border-d:#C8D8CC;
+  --text:#1A231D;--text2:#5A6B5E;--text3:#9BA8A3;--white:#FFFFFF;
+  --serif:'Fraunces',Georgia,serif;--sans:'DM Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:14px;--radius-sm:10px;--shadow:0 4px 24px rgba(0,154,68,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--surface);color:var(--text);min-height:100vh}
+
+/* ── NAV ── */
+nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-mark{width:34px;height:34px;background:var(--green);border-radius:9px;display:grid;place-items:center}
+.nav-mark svg{width:18px;height:18px}
+.nav-brand{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--dark)}
+.nav-flag{display:flex;height:3px;width:50px;border-radius:2px;overflow:hidden}
+.nav-flag span:nth-child(1){flex:1;background:var(--red)}
+.nav-flag span:nth-child(2){flex:1;background:var(--yellow)}
+.nav-flag span:nth-child(3){flex:1;background:var(--green)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-right a{font-size:13px;color:var(--text2);text-decoration:none;font-weight:500}
+.nav-right a:hover{color:var(--green)}
+.nav-badge{padding:7px 16px;border-radius:20px;background:var(--green-l);color:var(--green-d);font-size:12px;font-weight:700;border:1px solid rgba(0,154,68,.2)}
+
+/* ── WRAPPER ── */
+.app-wrap{max-width:900px;margin:0 auto;padding:32px 20px 80px}
+
+/* ── STEP INDICATOR ── */
+.stepper{display:flex;align-items:center;margin-bottom:36px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 28px}
+.step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.step-circle{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;transition:all .3s;position:relative;z-index:1}
+.step-circle.done{background:var(--green);color:var(--white)}
+.step-circle.active{background:var(--green);color:var(--white);box-shadow:0 0 0 5px rgba(0,154,68,.18)}
+.step-circle.pending{background:var(--surface);color:var(--text3);border:2px solid var(--border)}
+.step-label{font-size:10px;color:var(--text3);margin-top:6px;font-weight:600;text-align:center;transition:color .3s}
+.step-label.active{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0;margin-top:-17px;transition:background .3s}
+.step-line.done{background:var(--green)}
+
+/* ── SCREENS ── */
+.screen{display:none;animation:fadeUp .35s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:32px 36px;margin-bottom:16px}
+.card-title{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--dark);margin-bottom:6px}
+.card-sub{font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.6}
+
+/* ── HERO ACCUEIL ── */
+.hero-card{background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);border-radius:var(--radius);padding:44px 40px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,154,68,.15) 0%,transparent 65%)}
+.hero-flag{display:flex;height:4px;width:80px;border-radius:2px;overflow:hidden;margin-bottom:24px}
+.hero-flag span:nth-child(1){flex:1;background:var(--red)}
+.hero-flag span:nth-child(2){flex:1;background:var(--yellow)}
+.hero-flag span:nth-child(3){flex:1;background:var(--green)}
+.hero-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);font-weight:600;margin-bottom:14px}
+.hero-title{font-family:var(--serif);font-size:2.6rem;font-weight:900;color:var(--white);line-height:1.1;margin-bottom:14px}
+.hero-title em{color:var(--yellow);font-style:italic}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.65);max-width:500px;line-height:1.7;margin-bottom:32px;font-weight:300}
+.hero-stats{display:flex;gap:32px;margin-bottom:32px}
+.hero-stat{border-left:2px solid rgba(255,255,255,.1);padding-left:16px}
+.hero-stat-n{font-family:var(--serif);font-size:1.8rem;font-weight:900;color:var(--white);line-height:1}
+.hero-stat-n sup{font-size:.9rem;color:var(--yellow)}
+.hero-stat-l{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+
+/* ── DOCS REQUIS ── */
+.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.doc-item{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:16px;background:var(--surface);position:relative}
+.doc-item.auto{border-color:rgba(0,154,68,.3);background:var(--green-ll)}
+.doc-num{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.doc-icon{font-size:24px;margin-bottom:8px}
+.doc-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px}
+.doc-note{font-size:11px;color:var(--text2);line-height:1.4}
+.doc-badge{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:700;background:var(--green-l);color:var(--green-d)}
+
+/* ── BUTTONS ── */
+.btn{padding:14px 28px;border-radius:var(--radius-sm);border:none;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--green);color:var(--white)}
+.btn-primary:hover{background:var(--green-d);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,154,68,.3)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-full{width:100%;justify-content:center}
+.btn-row{display:flex;gap:10px;margin-top:24px}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:span 2}
+.field label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select{padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-family:var(--sans);font-size:14px;color:var(--text);background:var(--surface);outline:none;transition:border .2s,background .2s}
+.field input:focus{border-color:var(--green);background:var(--white)}
+.field input.valid{border-color:var(--green);background:var(--green-ll)}
+.field input.error{border-color:var(--red)}
+.field-hint{font-size:11px;color:var(--text3)}
+.field-error{font-size:11px;color:var(--red);display:none}
+.field-error.show{display:block}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--green-ll);border:1px solid rgba(0,154,68,.2);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start}
+.info-box svg{flex-shrink:0;margin-top:1px}
+.info-box p{font-size:13px;color:var(--green-d);line-height:1.5;font-weight:500}
+.warn-box{background:#FFF8E1;border:1px solid rgba(252,209,22,.4);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px}
+.warn-box p{font-size:13px;color:#8A6300;line-height:1.5}
+
+/* ── UPLOAD ── */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;transition:all .25s;background:var(--surface);position:relative;margin-bottom:14px}
+.upload-zone:hover{border-color:var(--green);background:var(--green-ll)}
+.upload-zone.done{border-color:var(--green);background:var(--green-ll);border-style:solid}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-icon{width:48px;height:48px;border-radius:12px;margin:0 auto 12px;display:grid;place-items:center;font-size:22px}
+.upload-zone p{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.upload-zone span{font-size:12px;color:var(--text3)}
+.upload-zone.done p{color:var(--green-d)}
+.upload-zone.done span{color:var(--green)}
+
+/* ── OTP ── */
+.phone-row{display:flex;gap:10px;margin-bottom:16px}
+.phone-prefix{padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-size:14px;font-weight:700;white-space:nowrap;color:var(--text)}
+.otp-grid{display:flex;gap:10px;margin:20px 0}
+.otp-box{flex:1;height:58px;border-radius:var(--radius-sm);border:2px solid var(--border);display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--text);background:var(--surface);transition:all .2s}
+.otp-box.filled{border-color:var(--green);background:var(--green-ll);color:var(--green-d)}
+.otp-box.active{border-color:var(--green);background:var(--white);box-shadow:0 0 0 3px rgba(0,154,68,.15)}
+.resend-row{text-align:center;margin-top:8px}
+.resend-row span{font-size:13px;color:var(--text3)}
+.resend-row button{background:none;border:none;font-size:13px;color:var(--green);cursor:pointer;font-weight:600;font-family:var(--sans)}
+
+/* ── NAISSANCECHAIN VERIFICATION ── */
+.verify-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+.verify-icon{width:80px;height:80px;border-radius:50%;margin:0 auto 20px;display:grid;place-items:center;position:relative}
+.verify-icon.checking{background:rgba(252,209,22,.12);animation:pulse 1.5s ease-in-out infinite}
+.verify-icon.success{background:rgba(0,154,68,.12)}
+.verify-icon.fail{background:rgba(206,17,38,.1)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(252,209,22,.4)}50%{box-shadow:0 0 0 16px rgba(252,209,22,0)}}
+.verify-title{font-family:var(--serif);font-size:1.3rem;font-weight:700;margin-bottom:8px}
+.verify-sub{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.6}
+.chain-result{background:var(--dark2);border-radius:var(--radius-sm);padding:16px 20px;text-align:left;margin:20px 0}
+.chain-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;font-family:var(--mono)}
+.chain-hash{font-family:var(--mono);font-size:12px;color:var(--green);margin-bottom:6px}
+.chain-data{font-size:13px;color:rgba(255,255,255,.7);line-height:1.6}
+.chain-data strong{color:var(--white)}
+
+/* ── STATUS ── */
+.status-card{border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.status-card.pending{background:linear-gradient(135deg,#FFF8E1,#FFF3CC)}
+.status-card.approved{background:linear-gradient(135deg,var(--green-ll),#D0F0DF)}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:14px}
+.status-badge.pending{background:#FFC107;color:#7A5800}
+.status-badge.approved{background:var(--green);color:var(--white)}
+.progress-wrap{margin:16px 0}
+.progress-labels{display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-labels span{font-size:10px;color:var(--text2);font-weight:600}
+.progress-bar{height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.progress-fill.pend{background:#FFC107;width:45%}
+.progress-fill.done{background:var(--green);width:100%}
+.timeline-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-dot.done{background:var(--green)}.tl-dot.pend{background:#FFC107}.tl-dot.future{background:var(--border)}
+.tl-text{font-size:13px;color:var(--text);line-height:1.4}
+.tl-text small{display:block;font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-header h3{font-size:15px;font-weight:700}
+.cal-nav-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);display:grid;place-items:center;cursor:pointer;font-size:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:20px}
+.cal-day-name{text-align:center;font-size:10px;font-weight:700;color:var(--text3);padding:4px 0}
+.cal-day{text-align:center;padding:9px 4px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--text2);font-weight:500;transition:all .2s}
+.cal-day.available:hover{background:var(--green-ll);color:var(--green-d)}
+.cal-day.selected{background:var(--green);color:var(--white);font-weight:700}
+.cal-day.past{color:var(--border);cursor:default}
+.cal-day.available{color:var(--text);position:relative}
+.cal-day.available::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green)}
+.cal-day.selected::after{background:var(--white)}
+.center-card{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:all .2s;margin-bottom:10px}
+.center-card:hover,.center-card.selected{border-color:var(--green);background:var(--green-ll)}
+.center-icon{width:38px;height:38px;border-radius:10px;background:var(--green-l);display:grid;place-items:center;flex-shrink:0}
+.center-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.center-info{font-size:12px;color:var(--text2)}
+.center-badge{margin-left:auto;padding:4px 10px;border-radius:12px;font-size:10px;font-weight:700;background:var(--green-l);color:var(--green-d)}
+
+/* ── CONFIRMATION ── */
+.confetti-header{text-align:center;padding:36px 20px 28px}
+.check-anim{width:88px;height:88px;border-radius:50%;background:var(--green);margin:0 auto 20px;display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,154,68,.4);animation:popIn .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.confetti-header h2{font-family:var(--serif);font-size:2rem;font-weight:900;margin-bottom:8px}
+.confetti-header p{font-size:15px;color:var(--text2)}
+
+/* ── CNI CARD ── */
+.cni-card{background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);border-radius:var(--radius);padding:28px;margin-bottom:16px;position:relative;overflow:hidden}
+.cni-card::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,154,68,.2) 0%,transparent 65%)}
+.cni-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.cni-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:4px}
+.cni-name-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3px}
+.cni-country{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--yellow)}
+.cni-body{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.cni-info{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cni-field .label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3px}
+.cni-field .value{font-size:14px;font-weight:600;color:var(--white)}
+.cni-field .value.mono{font-family:var(--mono);font-size:12px;color:var(--green)}
+.cni-qr{background:var(--white);border-radius:10px;padding:10px;width:100px;height:100px;display:grid;grid-template-columns:repeat(8,1fr);gap:1.5px;flex-shrink:0}
+.qr-cell{border-radius:1px}
+.qr-cell.d{background:var(--dark)}
+.cni-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.cni-valid{font-size:11px;color:rgba(255,255,255,.5)}
+.cni-sig{font-family:var(--mono);font-size:9px;color:rgba(0,154,68,.7)}
+.cni-watermark{font-size:9px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.08);position:absolute;bottom:12px;right:16px;text-transform:uppercase}
+
+/* ── BLOCKCHAIN TRACE ── */
+.bc-trace{background:var(--dark2);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.bc-trace-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.bc-block{background:rgba(255,255,255,.04);border-radius:8px;padding:12px 14px;margin-bottom:8px;border-left:2px solid var(--green)}
+.bc-block:last-child{border-left-color:var(--yellow)}
+.bc-block-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;font-family:var(--mono)}
+.bc-block-hash{font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:4px}
+.bc-block-data{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5}
+
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:span 1}
+  .docs-grid{grid-template-columns:1fr}
+  .hero-stats{flex-wrap:wrap;gap:16px}
+  .hero-title{font-size:2rem}
+  .app-wrap{padding:16px 12px 60px}
+  nav{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h5M7 13h8"/></svg></div>
+    <span class="nav-brand">IdentiGuinée</span>
+    <div class="nav-flag"><span></span><span></span><span></span></div>
+  </div>
+  <div class="nav-right">
+    <a href="#" onclick="goTo(0);return false">Accueil</a>
+    <a href="#" onclick="alert('Entrez votre numéro de téléphone pour suivre votre demande');return false">Suivre ma demande</a>
+    <span class="nav-badge">🔗 NaissanceChain</span>
+  </div>
+</nav>
+
+<!-- STEPPER (caché sur accueil) -->
+<div class="app-wrap">
+  <div class="stepper" id="stepper" style="display:none">
+    <div class="step" id="step-0">
+      <div class="step-circle done" id="sc-0">✓</div>
+      <div class="step-label">Accueil</div>
+    </div>
+    <div class="step-line" id="sl-0"></div>
+    <div class="step" id="step-1">
+      <div class="step-circle active" id="sc-1">1</div>
+      <div class="step-label active">Infos</div>
+    </div>
+    <div class="step-line" id="sl-1"></div>
+    <div class="step" id="step-2">
+      <div class="step-circle pending" id="sc-2">2</div>
+      <div class="step-label">Documents</div>
+    </div>
+    <div class="step-line" id="sl-2"></div>
+    <div class="step" id="step-3">
+      <div class="step-circle pending" id="sc-3">3</div>
+      <div class="step-label">Téléphone</div>
+    </div>
+    <div class="step-line" id="sl-3"></div>
+    <div class="step" id="step-4">
+      <div class="step-circle pending" id="sc-4">4</div>
+      <div class="step-label">Statut</div>
+    </div>
+    <div class="step-line" id="sl-4"></div>
+    <div class="step" id="step-5">
+      <div class="step-circle pending" id="sc-5">5</div>
+      <div class="step-label">RDV</div>
+    </div>
+    <div class="step-line" id="sl-5"></div>
+    <div class="step" id="step-6">
+      <div class="step-circle pending" id="sc-6">6</div>
+      <div class="step-label">CNI ✓</div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 0 : ACCUEIL ═══ -->
+  <div class="screen active" id="screen-0">
+    <div class="hero-card">
+      <div class="hero-flag"><span></span><span></span><span></span></div>
+      <div class="hero-eyebrow">MIABE Hackathon 2026 · Projet GN-02</div>
+      <h1 class="hero-title">Votre CNI en ligne.<br><em>Sans corruption.</em></h1>
+      <p class="hero-sub">Obtenez votre Carte Nationale d'Identité en quelques minutes. Vérification automatique via NaissanceChain — zéro intermédiaire, zéro pot-de-vin.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-n">2<sup>min</sup></div><div class="hero-stat-l">Vérification</div></div>
+        <div class="hero-stat"><div class="hero-stat-n">0<sup>GNF</sup></div><div class="hero-stat-l">Pot-de-vin</div></div>
+        <div class="hero-stat"><div class="hero-stat-n">1</div><div class="hero-stat-l">Seul déplacement</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="startDemande()" style="font-size:15px;padding:16px 32px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h5M7 13h8"/></svg>
+        Demander ma carte d'identité
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Documents requis</div>
+      <div class="card-sub">Seulement 3 documents pour obtenir votre CNI guinéenne</div>
+      <div class="docs-grid">
+        <div class="doc-item auto">
+          <div class="doc-num">Document 01</div>
+          <div class="doc-icon">📋</div>
+          <div class="doc-name">Extrait de naissance</div>
+          <div class="doc-note">Entrez uniquement votre numéro d'acte</div>
+          <div class="doc-badge">✦ Vérifié via NaissanceChain</div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-num">Document 02</div>
+          <div class="doc-icon">🏠</div>
+          <div class="doc-name">Certificat de résidence</div>
+          <div class="doc-note">Délivré par le chef de quartier ou la mairie</div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-num">Document 03</div>
+          <div class="doc-icon">📸</div>
+          <div class="doc-name">2 Photos d'identité</div>
+          <div class="doc-note">Fond blanc, format 4×4 cm, récentes</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="startDemande()">Commencer ma demande →</button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 1 : FORMULAIRE ═══ -->
+  <div class="screen" id="screen-1">
+    <div class="card">
+      <div class="card-title">Vos informations personnelles</div>
+      <div class="card-sub">Telles qu'elles figurent sur votre acte de naissance officiel</div>
+      <div class="info-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007A34" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <p>Vos données seront vérifiées automatiquement via <strong>NaissanceChain</strong> — le registre blockchain officiel des naissances guinéennes. Aucun agent humain ne consulte votre dossier à cette étape.</p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Nom de famille</label>
+          <input type="text" id="f-nom" placeholder="ex: DIALLO" oninput="validateField(this)">
+          <span class="field-error" id="err-nom">Ce champ est obligatoire</span>
+        </div>
+        <div class="field">
+          <label>Prénom(s)</label>
+          <input type="text" id="f-prenom" placeholder="ex: Mamadou" oninput="validateField(this)">
+          <span class="field-error" id="err-prenom">Ce champ est obligatoire</span>
+        </div>
+        <div class="field">
+          <label>Date de naissance</label>
+          <input type="date" id="f-dob" oninput="validateField(this)">
+          <span class="field-error" id="err-dob">Ce champ est obligatoire</span>
+        </div>
+        <div class="field">
+          <label>Lieu de naissance</label>
+          <input type="text" id="f-lieu" placeholder="ex: Conakry" oninput="validateField(this)">
+          <span class="field-error" id="err-lieu">Ce champ est obligatoire</span>
+        </div>
+        <div class="field full">
+          <label>Numéro d'acte de naissance</label>
+          <input type="text" id="f-acte" placeholder="ex: GN-CNK-1995-048213" oninput="validateField(this)">
+          <span class="field-hint">Disponible sur votre extrait d'acte de naissance — format GN-XXX-XXXX-XXXXXX</span>
+          <span class="field-error" id="err-acte">Ce champ est obligatoire</span>
+        </div>
+        <div class="field">
+          <label>Sexe</label>
+          <select id="f-sexe">
+            <option value="">Sélectionner</option>
+            <option value="M">Masculin</option>
+            <option value="F">Féminin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Préfecture / Commune</label>
+          <select id="f-prefecture">
+            <option value="">Sélectionner</option>
+            <option>Conakry — Kaloum</option>
+            <option>Conakry — Matam</option>
+            <option>Conakry — Ratoma</option>
+            <option>Conakry — Dixinn</option>
+            <option>Conakry — Matoto</option>
+            <option>Kindia</option>
+            <option>Labé</option>
+            <option>Kankan</option>
+            <option>Faranah</option>
+            <option>Nzérékoré</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(0)">← Retour</button>
+        <button class="btn btn-primary" onclick="submitForm()">Continuer — Vérification NaissanceChain →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 1B : VÉRIFICATION NAISSANCECHAIN ═══ -->
+  <div class="screen" id="screen-1b">
+    <div class="verify-card">
+      <div class="verify-icon checking" id="verify-icon">
+        <svg id="verify-svg-check" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FCD116" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      </div>
+      <h2 class="verify-title" id="verify-title">Interrogation de NaissanceChain…</h2>
+      <p class="verify-sub" id="verify-sub">Vérification de votre numéro d'acte de naissance sur le registre blockchain officiel. Cette opération prend quelques secondes.</p>
+      <div class="chain-result" id="chain-result" style="display:none">
+        <div class="chain-label">NaissanceChain · Bloc #4821</div>
+        <div class="chain-hash">0x9f3a4c2d1e8b7f3a...d47c ✓</div>
+        <div class="chain-data" id="chain-data"></div>
+      </div>
+      <div id="verify-actions" style="display:none">
+        <button class="btn btn-primary" onclick="goTo(2)">Continuer — Uploader mes documents →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 2 : UPLOAD DOCUMENTS ═══ -->
+  <div class="screen" id="screen-2">
+    <div class="card">
+      <div class="card-title">Vos documents</div>
+      <div class="card-sub">Uploadez des photos nettes et bien éclairées</div>
+      <div class="warn-box">
+        <p>⚠️ <strong>Extrait de naissance :</strong> Vous n'avez pas besoin de l'uploader — votre identité a déjà été vérifiée via NaissanceChain à l'étape précédente.</p>
+      </div>
+      <div class="upload-zone" id="upload-photos" onclick="triggerUpload('upload-photos','input-photos')">
+        <input type="file" id="input-photos" accept="image/*" multiple onchange="markDone('upload-photos','input-photos','📸 2 photos chargées ✓','Appuyer pour modifier')">
+        <div class="upload-icon" style="background:rgba(0,154,68,.08)">📸</div>
+        <p>2 Photos d'identité</p>
+        <span>Fond blanc · Format 4×4 cm · Cliquez pour uploader</span>
+      </div>
+      <div class="upload-zone" id="upload-cert" onclick="triggerUpload('upload-cert','input-cert')">
+        <input type="file" id="input-cert" accept="image/*,application/pdf" onchange="markDone('upload-cert','input-cert','📄 Certificat de résidence chargé ✓','Appuyer pour modifier')">
+        <div class="upload-icon" style="background:rgba(0,154,68,.08)">🏠</div>
+        <p>Certificat de résidence</p>
+        <span>Photo ou PDF · Délivré par le chef de quartier ou la mairie</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(1)">← Retour</button>
+        <button class="btn btn-primary" onclick="goTo(3)">Continuer — Vérification téléphone →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 3 : TÉLÉPHONE ═══ -->
+  <div class="screen" id="screen-3">
+    <div class="card">
+      <div class="card-title">Confirmez votre numéro</div>
+      <div class="card-sub">Pour recevoir les mises à jour de votre demande par SMS</div>
+      <div class="field" style="margin-bottom:16px">
+        <label>Numéro de téléphone guinéen</label>
+        <div class="phone-row">
+          <div class="phone-prefix">🇬🇳 +224</div>
+          <input type="tel" id="f-phone" placeholder="6XX XX XX XX" style="flex:1;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-family:var(--sans);font-size:14px;outline:none" oninput="this.style.borderColor='var(--green)'">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="sendOTP()" style="margin-bottom:24px">Envoyer le code SMS</button>
+      <div id="otp-section" style="display:none">
+        <div class="field">
+          <label>Code reçu par SMS</label>
+        </div>
+        <div class="otp-grid" id="otp-grid">
+          <div class="otp-box" id="ob0"></div>
+          <div class="otp-box" id="ob1"></div>
+          <div class="otp-box" id="ob2"></div>
+          <div class="otp-box" id="ob3"></div>
+          <div class="otp-box" id="ob4"></div>
+          <div class="otp-box" id="ob5"></div>
+        </div>
+        <div class="resend-row">
+          <span id="resend-text">Renvoyer le code dans <strong id="countdown">60</strong>s</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goTo(2)">← Retour</button>
+          <button class="btn btn-primary" onclick="verifyOTP()">Valider mon numéro →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 4 : STATUT ═══ -->
+  <div class="screen" id="screen-4">
+    <div class="card">
+      <div class="card-title">Suivi de votre demande</div>
+      <div class="card-sub">Réf. #GN-CNI-2026-00847</div>
+      <div class="status-card pending" id="status-main">
+        <div class="status-badge pending" id="status-badge">⏳ En cours de traitement</div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px" id="status-title">Vérification automatique en cours</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6" id="status-desc">Vos documents sont en cours d'analyse. NaissanceChain confirme votre identité.</p>
+        <div class="progress-wrap">
+          <div class="progress-labels"><span>Soumis</span><span>Vérification</span><span>Approuvé</span><span>Prêt</span></div>
+          <div class="progress-bar"><div class="progress-fill pend" id="prog-fill"></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Historique de la demande</div>
+        <div class="timeline-item"><div class="tl-dot done"></div><div class="tl-text">Demande soumise<small>Aujourd'hui · 09:47</small></div></div>
+        <div class="timeline-item"><div class="tl-dot done"></div><div class="tl-text">Identité vérifiée via NaissanceChain ✓<small>Aujourd'hui · 09:49</small></div></div>
+        <div class="timeline-item"><div class="tl-dot done"></div><div class="tl-text">Documents uploadés et conformes<small>Aujourd'hui · 09:52</small></div></div>
+        <div class="timeline-item"><div class="tl-dot pend"></div><div class="tl-text">Génération de la CNI en cours<small>En cours…</small></div></div>
+        <div class="timeline-item"><div class="tl-dot future"></div><div class="tl-text" style="color:var(--text3)">Enrôlement biométrique (à planifier)</div></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="approveAndContinue()">Simuler : Demande approuvée → Prendre RDV</button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 5 : RENDEZ-VOUS ═══ -->
+  <div class="screen" id="screen-5">
+    <div class="card">
+      <div class="card-title">Enrôlement biométrique</div>
+      <div class="card-sub">Un seul déplacement physique — empreintes + photo officielle</div>
+      <div class="info-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007A34" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <p><strong>C'est votre unique déplacement.</strong> Une fois l'enrôlement fait, vous recevrez votre CNI numérique avec QR code, valable immédiatement.</p>
+      </div>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:14px">Choisissez une date</h3>
+      <div class="cal-header">
+        <button class="cal-nav-btn">‹</button>
+        <h3>Avril 2026</h3>
+        <button class="cal-nav-btn">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px">Choisissez un centre</h3>
+      <div class="center-card selected" id="c1" onclick="selectCenter('c1')">
+        <div class="center-icon">📍</div>
+        <div><div class="center-name">MATAM — Centre Principal</div><div class="center-info">Conakry · 2.3 km · Lu–Ve 8h–16h</div></div>
+        <div class="center-badge">Places dispo</div>
+      </div>
+      <div class="center-card" id="c2" onclick="selectCenter('c2')">
+        <div class="center-icon">📍</div>
+        <div><div class="center-name">KALOUM — Mairie Centrale</div><div class="center-info">Conakry · 5.1 km · Lu–Ve 8h–15h</div></div>
+        <div class="center-badge">Places dispo</div>
+      </div>
+      <div class="center-card" id="c3" onclick="selectCenter('c3')">
+        <div class="center-icon">📍</div>
+        <div><div class="center-name">RATOMA — Antenne</div><div class="center-info">Conakry · 7.4 km · Lu–Je 9h–15h</div></div>
+        <div class="center-badge">Places dispo</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(4)">← Retour</button>
+        <button class="btn btn-primary" onclick="confirmRDV()">Confirmer le rendez-vous →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 6 : CONFIRMATION CNI ═══ -->
+  <div class="screen" id="screen-6">
+    <div class="confetti-header">
+      <div class="check-anim">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Votre carte est prête !</h2>
+      <p id="cni-ready-sub">Mamadou Diallo · CNI N° GN-2026-00847</p>
+    </div>
+
+    <!-- CNI Card visuelle -->
+    <div class="cni-card">
+      <div class="cni-card::before"></div>
+      <div class="cni-top">
+        <div>
+          <div class="cni-title">CARTE NATIONALE D'IDENTITÉ</div>
+          <div class="cni-country">République de Guinée</div>
+        </div>
+        <div style="display:flex;gap:4px;height:16px">
+          <div style="width:5px;background:var(--red);border-radius:2px"></div>
+          <div style="width:5px;background:var(--yellow);border-radius:2px"></div>
+          <div style="width:5px;background:var(--green);border-radius:2px"></div>
+        </div>
+      </div>
+      <div class="cni-body">
+        <div class="cni-info">
+          <div class="cni-field"><div class="label">Nom / Surname</div><div class="value" id="cni-nom">DIALLO</div></div>
+          <div class="cni-field"><div class="label">Prénom / Given names</div><div class="value" id="cni-prenom">Mamadou</div></div>
+          <div class="cni-field"><div class="label">Date de naissance</div><div class="value" id="cni-dob">14/03/1995</div></div>
+          <div class="cni-field"><div class="label">Lieu de naissance</div><div class="value" id="cni-lieu">Conakry</div></div>
+          <div class="cni-field" style="grid-column:span 2"><div class="label">N° CNI</div><div class="value mono">GN-2026-00847</div></div>
+        </div>
+        <div class="cni-qr" id="cni-qr-code"></div>
+      </div>
+      <div class="cni-footer">
+        <div class="cni-valid">Valide jusqu'au : <strong style="color:rgba(255,255,255,.8)" id="cni-expiry">14/03/2036</strong></div>
+        <div class="cni-sig">NaissanceChain · 0x9f3a...d47c ✓</div>
+      </div>
+      <div class="cni-watermark">IDENTIGUINÉE</div>
+    </div>
+
+    <!-- Blockchain trace -->
+    <div class="bc-trace">
+      <div class="bc-trace-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Trace NaissanceChain
+      </div>
+      <div class="bc-block">
+        <div class="bc-block-label">NaissanceChain · Bloc #4821</div>
+        <div class="bc-block-hash">0x9f3a4c2d1e8b7f3a4c2d1e8b...d47c</div>
+        <div class="bc-block-data" id="bc-data1">Identité vérifiée · Acte GN-CNK-1995-048213 · <strong style="color:var(--green)">VALIDE ✓</strong></div>
+      </div>
+      <div class="bc-block" style="border-left-color:var(--yellow)">
+        <div class="bc-block-label">IdentiGuinée · Bloc #4822</div>
+        <div class="bc-block-hash" style="color:var(--yellow)">0xa12e8f1b3c7d9e4f2a1b3c7d...8b91</div>
+        <div class="bc-block-data">CNI GN-2026-00847 émise · Smart contract · <strong style="color:var(--yellow)">Signature ✓</strong></div>
+      </div>
+    </div>
+
+    <!-- Infos RDV -->
+    <div class="card" style="background:var(--green-ll);border-color:rgba(0,154,68,.2)">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="font-size:28px">📅</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--green-d);margin-bottom:4px">Rendez-vous biométrique confirmé</div>
+          <div style="font-size:13px;color:var(--text2)" id="rdv-info">Mardi 22 Avril 2026 à 10h00 · Centre MATAM, Conakry</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1" onclick="alert('Dans la version finale, le PDF sera téléchargé automatiquement.')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Télécharger le reçu PDF
+      </button>
+      <button class="btn btn-secondary" onclick="goTo(0);resetAll()">Nouvelle demande</button>
+    </div>
+  </div>
+
+</div><!-- end app-wrap -->
+
+<script>
+// ── STATE ──
+const state = {nom:'',prenom:'',dob:'',lieu:'',acte:'',phone:'',selectedDate:'22',selectedCenter:'MATAM — Centre Principal'};
+let otpInterval, otpSeconds=60, otpFilled=0;
+const OTP_DEMO = '734218';
+
+// ── NAVIGATION ──
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  document.getElementById('stepper').style.display = n===0 ? 'none' : 'flex';
+  updateStepper(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateStepper(current){
+  const labels=['Accueil','Infos','Documents','Téléphone','Statut','RDV','CNI ✓'];
+  for(let i=0;i<=6;i++){
+    const sc=document.getElementById('sc-'+i);
+    const lbl=sc?.nextElementSibling;
+    if(!sc)continue;
+    const step=i===0?0:i; // map
+    if(i<current){sc.className='step-circle done';sc.textContent='✓'}
+    else if(i===current){sc.className='step-circle active';sc.textContent=i===0?'✓':i;if(lbl)lbl.className='step-label active'}
+    else{sc.className='step-circle pending';sc.textContent=i===0?'✓':i;if(lbl)lbl.className='step-label'}
+    const sl=document.getElementById('sl-'+i);
+    if(sl)sl.className='step-line'+(i<current?' done':'');
+  }
+}
+
+function startDemande(){goTo(1)}
+
+// ── FORM VALIDATION ──
+function validateField(inp){
+  if(inp.value.trim()){inp.classList.add('valid');inp.classList.remove('error')}
+  else{inp.classList.remove('valid')}
+}
+
+function submitForm(){
+  const fields=['nom','prenom','dob','lieu','acte'];
+  let ok=true;
+  fields.forEach(f=>{
+    const inp=document.getElementById('f-'+f);
+    const err=document.getElementById('err-'+f);
+    if(!inp.value.trim()){
+      inp.classList.add('error');
+      if(err)err.classList.add('show');
+      ok=false;
+    }else{
+      inp.classList.remove('error');
+      if(err)err.classList.remove('show');
+      inp.classList.add('valid');
+    }
+  });
+  if(!ok){return;}
+  state.nom = document.getElementById('f-nom').value.toUpperCase();
+  state.prenom = document.getElementById('f-prenom').value;
+  state.dob = document.getElementById('f-dob').value;
+  state.lieu = document.getElementById('f-lieu').value;
+  state.acte = document.getElementById('f-acte').value || 'GN-CNK-1995-048213';
+  runNaissanceChain();
+}
+
+// ── NAISSANCECHAIN SIMULATION ──
+function runNaissanceChain(){
+  goTo('1b');
+  document.getElementById('chain-result').style.display='none';
+  document.getElementById('verify-actions').style.display='none';
+  document.getElementById('verify-icon').className='verify-icon checking';
+  document.getElementById('verify-title').textContent='Interrogation de NaissanceChain…';
+  document.getElementById('verify-sub').textContent='Vérification de votre numéro d\'acte sur le registre blockchain officiel.';
+
+  setTimeout(()=>{
+    document.getElementById('verify-title').textContent='Acte trouvé — Comparaison des données…';
+  },1200);
+
+  setTimeout(()=>{
+    // Success
+    document.getElementById('verify-icon').className='verify-icon success';
+    document.getElementById('verify-icon').innerHTML='<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#009A44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    document.getElementById('verify-title').textContent='Identité confirmée par NaissanceChain ✓';
+    document.getElementById('verify-sub').textContent='Vos informations correspondent parfaitement aux données du registre officiel.';
+    document.getElementById('chain-data').innerHTML=
+      `<strong style="color:rgba(255,255,255,.9)">${state.nom} ${state.prenom}</strong><br>
+       Né(e) le ${formatDate(state.dob)} à ${state.lieu}<br>
+       Acte N° ${state.acte}<br>
+       <span style="color:var(--green)">✓ VALIDE — Identité authentifiée</span>`;
+    document.getElementById('chain-result').style.display='block';
+    document.getElementById('verify-actions').style.display='block';
+    // Prefill CNI fields
+    document.getElementById('cni-nom').textContent = state.nom;
+    document.getElementById('cni-prenom').textContent = state.prenom;
+    if(state.dob) document.getElementById('cni-dob').textContent = formatDate(state.dob);
+    document.getElementById('cni-lieu').textContent = state.lieu;
+    document.getElementById('cni-ready-sub').textContent = `${state.prenom} ${state.nom} · CNI N° GN-2026-00847`;
+    document.getElementById('bc-data1').innerHTML = `Identité vérifiée · Acte ${state.acte} · <strong style="color:var(--green)">VALIDE ✓</strong>`;
+  },2800);
+}
+
+function formatDate(d){
+  if(!d)return '14/03/1995';
+  const parts=d.split('-');
+  if(parts.length===3)return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return d;
+}
+
+// ── UPLOAD ──
+function triggerUpload(zoneId, inputId){
+  // handled by onclick on input
+}
+function markDone(zoneId, inputId, mainText, subText){
+  const zone=document.getElementById(zoneId);
+  zone.classList.add('done');
+  zone.querySelector('p').textContent=mainText;
+  zone.querySelector('span').textContent=subText;
+}
+
+// ── OTP ──
+function sendOTP(){
+  const phone=document.getElementById('f-phone').value;
+  if(!phone.trim()){
+    document.getElementById('f-phone').style.borderColor='var(--red)';
+    alert('Veuillez entrer votre numéro de téléphone');
+    return;
+  }
+  document.getElementById('otp-section').style.display='block';
+  // Simulate OTP fill animation
+  let i=0;
+  const interval=setInterval(()=>{
+    if(i<OTP_DEMO.length){
+      const box=document.getElementById('ob'+i);
+      box.classList.remove('active');
+      box.classList.add('filled');
+      box.textContent=OTP_DEMO[i];
+      if(i+1<OTP_DEMO.length) document.getElementById('ob'+(i+1)).classList.add('active');
+      i++;
+    } else clearInterval(interval);
+  },400);
+
+  // Countdown
+  otpSeconds=60;
+  clearInterval(otpInterval);
+  otpInterval=setInterval(()=>{
+    otpSeconds--;
+    const el=document.getElementById('countdown');
+    if(el)el.textContent=otpSeconds;
+    if(otpSeconds<=0){clearInterval(otpInterval);const rt=document.getElementById('resend-text');if(rt)rt.innerHTML='<button onclick="sendOTP()">Renvoyer le code</button>'}
+  },1000);
+}
+
+function verifyOTP(){
+  goTo(4);
+  // After 2s, simulate approved
+}
+
+// ── STATUS APPROVE ──
+function approveAndContinue(){
+  document.getElementById('status-main').className='status-card approved';
+  document.getElementById('status-badge').className='status-badge approved';
+  document.getElementById('status-badge').textContent='✓ Demande validée';
+  document.getElementById('status-title').textContent='Votre dossier est approuvé !';
+  document.getElementById('status-desc').textContent='Votre identité a été confirmée. Prenez rendez-vous pour l\'enrôlement biométrique.';
+  document.getElementById('prog-fill').className='progress-fill done';
+  setTimeout(()=>goTo(5),800);
+}
+
+// ── CALENDAR ──
+function buildCalendar(){
+  const grid=document.getElementById('cal-grid');
+  if(!grid||grid.children.length>7)return;
+  const days=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  days.forEach(d=>{const el=document.createElement('div');el.className='cal-day-name';el.textContent=d;grid.appendChild(el)});
+  const past=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+  const available=[18,19,21,22,23,24,25,28,29,30];
+  // First blank (offset: 1 = Tuesday)
+  const blank=document.createElement('div');blank.className='cal-day';grid.appendChild(blank);
+  for(let d=1;d<=30;d++){
+    const el=document.createElement('div');
+    if(past.includes(d)){el.className='cal-day past';}
+    else if(available.includes(d)){
+      el.className='cal-day available'+(d===22?' selected':'');
+      el.onclick=()=>{
+        document.querySelectorAll('.cal-day.available').forEach(x=>x.classList.remove('selected'));
+        el.classList.add('selected');
+        state.selectedDate=d;
+      };
+    }else{el.className='cal-day past';}
+    el.textContent=d;
+    grid.appendChild(el);
+  }
+}
+
+// ── CENTER SELECT ──
+function selectCenter(id){
+  ['c1','c2','c3'].forEach(c=>document.getElementById(c).classList.remove('selected'));
+  document.getElementById(id).classList.add('selected');
+  const names={'c1':'MATAM — Centre Principal','c2':'KALOUM — Mairie Centrale','c3':'RATOMA — Antenne'};
+  state.selectedCenter=names[id];
+}
+
+// ── CONFIRM RDV ──
+function confirmRDV(){
+  document.getElementById('rdv-info').textContent=
+    `${state.selectedDate === 22 ? 'Mardi 22' : 'Vendredi '+state.selectedDate} Avril 2026 à 10h00 · ${state.selectedCenter}, Conakry`;
+  generateQR();
+  goTo(6);
+}
+
+// ── QR CODE ──
+function generateQR(){
+  const qr=document.getElementById('cni-qr-code');
+  if(!qr||qr.children.length>0)return;
+  const pattern=[
+    1,1,1,1,1,1,1,0,
+    1,0,0,0,0,0,1,0,
+    1,0,1,1,1,0,1,1,
+    1,0,1,0,1,0,1,0,
+    1,0,1,1,1,0,1,1,
+    1,0,0,0,0,0,1,0,
+    1,1,1,1,1,1,1,0,
+    0,0,1,0,1,1,0,1,
+  ];
+  pattern.forEach(v=>{
+    const c=document.createElement('div');
+    c.className='qr-cell'+(v?' d':'');
+    qr.appendChild(c);
+  });
+}
+
+// ── RESET ──
+function resetAll(){
+  document.getElementById('f-nom').value='';
+  document.getElementById('f-prenom').value='';
+  document.getElementById('f-dob').value='';
+  document.getElementById('f-lieu').value='';
+  document.getElementById('f-acte').value='';
+  document.querySelectorAll('.field input').forEach(i=>{i.classList.remove('valid','error')});
+}
+
+// ── INIT ──
+buildCalendar();
+</script>
+</body>
+</html>
